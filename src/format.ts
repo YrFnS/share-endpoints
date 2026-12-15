@@ -36,7 +36,7 @@ export function categoryPath(category: PostListItem['Category']): string {
   } catch {
     // Fall back to the leaf name.
   }
-  return category.Name ?? '';
+  return category.Name ?? category.CategoryName ?? '';
 }
 
 export function posterUrl(item: PostListItem): string {

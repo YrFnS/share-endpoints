@@ -317,6 +317,29 @@ them is dead.
 - **500, `{"Message":"An error has occurred."}`**: `posts/999999999` (unknown post ID) and
   `users/{id}/pic/300`.
 
+## Used by the app
+
+The app (Shaba) calls these anonymous routes (all `200`):
+
+| Route | Page |
+|---|---|
+| `posts/trending`, `popularposts`, `posts/BestOf?BestOfParamsDto=year` | Home |
+| `categories`, `categories/Featured?limit=` | Categories page, category title |
+| `posts/trending?categoryId=`, `popularposts?CategoryId=` | Category page |
+| `CustomList/GetListsInCategory/`, `CustomList/GetPostsInCustomList/` | Category page |
+| `Slider/GetListsInCategory/`, `Slider/GetPostsInSlider/` | Category page |
+| `posts/{postId}`, `posts/{postId}/details` | Watch page |
+| `posts/{postId}/files/{fileId}/url`, `posts/{postId}/files/{fileId}/QR` | Watch page |
+| `posts/{postId}/Poster` | Image fallback |
+| `posts/{postId}/owner/deleted` | Watch page |
+| `posts/{postId}/comments` | Watch page |
+| `topuploaders`, `users/{userId}/stat` | Uploaders and user pages |
+| `references/reporttypes`, `configs/auth` | Info page |
+
+Routes that answer `200` but return no rows (`posts`, `posts/search`, `posts/AutoComplete`,
+`pinnedposts`) are not shown, because there is no data to display. Routes that need a token
+(`401`) and routes that answer `404`, `405` or `500` are not used.
+
 ## Notes
 
 - Probe IDs: post and file `734014` ("SpongeBob SquarePants S11.E232…", 989,140,848 bytes),

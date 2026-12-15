@@ -1,4 +1,16 @@
-import type { ListResult, Post, PostListItem } from './types';
+import type {
+  AuthConfig,
+  CategoriesResult,
+  CommentsResult,
+  CustomList,
+  ListResult,
+  Post,
+  PostListItem,
+  ReportType,
+  Slider,
+  TopUploader,
+  UserStat,
+} from './types';
 
 // Set VITE_API_BASE to point the app at another API host.
 const API_BASE = ((import.meta.env.VITE_API_BASE as string | undefined) ?? 'https://shapi.shabakaty.cc/').replace(/\/?$/, '/');
@@ -44,12 +56,14 @@ async function getJson<T>(path: string): Promise<T> {
   }
 }
 
-export function getTrending(limit = 30): Promise<ListResult> {
-  return getJson<ListResult>(`posts/trending?offset=0&limit=${limit}`);
+export function getTrending(limit = 30, categoryId?: number): Promise<ListResult> {
+  const filter = categoryId ? `&categoryId=${categoryId}` : '';
+  return getJson<ListResult>(`posts/trending?offset=0&limit=${limit}${filter}`);
 }
 
-export function getPopular(limit = 30): Promise<ListResult> {
-  return getJson<ListResult>(`popularposts?offset=0&limit=${limit}`);
+export function getPopular(limit = 30, categoryId?: number): Promise<ListResult> {
+  const filter = categoryId ? `&CategoryId=${categoryId}` : '';
+  return getJson<ListResult>(`popularposts?offset=0&limit=${limit}${filter}`);
 }
 
 export function getBestOfYear(): Promise<ListResult> {
@@ -62,6 +76,63 @@ export function getPost(postId: number): Promise<Post> {
 
 export function getPostDetails(postId: number): Promise<PostListItem> {
   return getJson<PostListItem>(`posts/${postId}/details`);
+}
+
+export function getCategories(): Promise<CategoriesResult> {
+  return getJson<CategoriesResult>('categories');
+}
+
+export function getFeaturedCategories(limit = 8): Promise<CategoriesResult> {
+  return getJson<CategoriesResult>(`categories/Featured?limit=${limit}`);
+}
+
+export function getComments(postId: number, offset = 0, limit = 20): Promise<CommentsResult> {
+  return getJson<CommentsResult>(`posts/${postId}/comments?offset=${offset}&limit=${limit}`);
+}
+
+// The QR answer says "gif" in the data URL, but the bytes are PNG.
+export async function getFileQr(postId: number, fileId: number): Promise<string> {
+  const data = await getJson<string>(`posts/${postId}/files/${fileId}/QR`);
+  if (typeof data !== 'string' || !data.startsWith('data:image/')) throw new Error('The API returned no QR code.');
+  return data.replace(/^data:image\/gif/, 'data:image/png');
+}
+
+// The answer is a JSON string with the original file name.
+export async function getDeletedName(postId: number): Promise<string> {
+  const data = await getJson<string | null>(`posts/${postId}/owner/deleted`);
+  return typeof data === 'string' ? data : '';
+}
+
+export function getCustomLists(categoryId: number): Promise<CustomList[]> {
+  return getJson<CustomList[]>(`CustomList/GetListsInCategory/${categoryId}`);
+}
+
+export function getCustomListPosts(listId: number, limit = 30): Promise<ListResult> {
+  return getJson<ListResult>(`CustomList/GetPostsInCustomList/${listId}?offset=0&limit=${limit}`);
+}
+
+export function getSliders(categoryId: number): Promise<Slider[]> {
+  return getJson<Slider[]>(`Slider/GetListsInCategory/${categoryId}`);
+}
+
+export function getSliderPosts(sliderId: number, limit = 30): Promise<ListResult> {
+  return getJson<ListResult>(`Slider/GetPostsInSlider/${sliderId}?offset=0&limit=${limit}`);
+}
+
+export function getUserStat(userId: string): Promise<UserStat> {
+  return getJson<UserStat>(`users/${encodeURIComponent(userId)}/stat`);
+}
+
+export function getTopUploaders(): Promise<TopUploader[]> {
+  return getJson<TopUploader[]>('topuploaders');
+}
+
+export function getReportTypes(): Promise<ReportType[]> {
+  return getJson<ReportType[]>('references/reporttypes');
+}
+
+export function getAuthConfig(): Promise<AuthConfig> {
+  return getJson<AuthConfig>('configs/auth');
 }
 
 // The URL route answers 409 when two calls come too close together, so retry with a short wait.
